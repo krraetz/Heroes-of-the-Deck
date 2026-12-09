@@ -10,6 +10,7 @@ die Clients senden nur Aktionen und erhalten einen gefilterten Zustand per WebSo
 
 - `server/` – Spielserver (Python, FastAPI) mit der Spiellogik in `game.py`
 - `tests/` – Unit-Tests (pytest)
+- `frontend/` – Web-Frontend (TypeScript, Vite), siehe `frontend/README.md`
 
 ## Tests ausführen
 
