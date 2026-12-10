@@ -20,13 +20,27 @@ async def create_room(websocket, payload):
     room = {"code": code,
             "host": 0,
             "version": 1,
-            "player": [
+            "players": [
                 {"seat" : 0,
                  "name" : name,
                  "token" : token,
                  "websocket" : websocket}
             ]}
+    rooms[code] = room
+    print(f"Raum  {code} erstellt von {name}")
 
+    await websocket.send_json({"type": "joined", "payload": {
+        "room_code": code,
+        "seat": 0,
+        "token": token
+    }})
+
+    await websocket.send_json({"type": "state", "payload": {
+        "phase": "lobby",
+        "version": room["version"],
+        "host": room["host"],
+        "players": [{"seat": 0, "name": name, "connected": True}]
+    }})
 
 
 @app.websocket("/ws")
