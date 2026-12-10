@@ -8,9 +8,10 @@ async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
     print("Neue Verbindung")
     try:
-        data = await websocket.receive_json()
-        print(f"Empfangene Daten: {data}")
-        await websocket.send_json({"type": "echo", "payload": data })
+        while True:
+            data = await websocket.receive_json()
+            print(f"Empfangene Daten: {data}")
+            await websocket.send_json({"type": "echo", "payload": data })
     except WebSocketDisconnect:
         print("Verbindung getrennt")
 
