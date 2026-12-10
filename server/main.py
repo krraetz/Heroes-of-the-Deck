@@ -21,8 +21,13 @@ async def create_room(websocket, payload):
             "host": 0,
             "version": 1,
             "player": [
-                ""
+                {"seat" : 0,
+                 "name" : name,
+                 "token" : token,
+                 "websocket" : websocket}
             ]}
+
+
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
