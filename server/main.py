@@ -25,8 +25,8 @@ async def websocket_endpoint(websocket: WebSocket):
     try:
         while True:
             data = await websocket.receive_json()
-            print(f"Empfangene Daten: {data}")
-            await websocket.send_json({"type": "echo", "payload": data })
+            if data["type"] == "create_room":
+                await create_room(websocket, data["payload"])
     except WebSocketDisconnect:
         print("Verbindung getrennt")
 
