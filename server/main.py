@@ -17,6 +17,12 @@ async def create_room(websocket, payload):
         return
     code = "".join(secrets.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") for _ in range(4))
     token = secrets.token_urlsafe(16)
+    room = {"code": code,
+            "host": 0,
+            "version": 1,
+            "player": [
+                ""
+            ]}
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
