@@ -1,9 +1,8 @@
-from game import MAX_PLAYERS
-
 import secrets
 
 import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from game import MAX_PLAYERS, MIN_PLAYERS, Game
 
 app = FastAPI()
 rooms = {}
@@ -52,6 +51,7 @@ async def create_room(websocket, payload):
         "host": room["host"],
         "players": [{"seat": 0, "name": name, "connected": True}]
     }})
+    return room, 0
 
 async def join_room(websocket, payload):
     code = str(payload.get("code", "")).strip().upper()
@@ -88,41 +88,50 @@ async def join_room(websocket, payload):
         "seat": seat,
         "token": token
     }})
+
     room["version"] += 1
-    lobby_players =[]
+
+    lobby_players =[] #Liste aller Spieler erstellen
     for p in room["players"]:
         lobby_players.append({
             "seat" : p["seat"],
             "name" : p["name"],
             "connected" : True
         })
-    lobby_state = {
+
+    lobby_state = { #Status der Lobby erfassen
         "phase" : "lobby",
         "version" : room["version"],
         "host" : room["host"],
         "players" : lobby_players
     }
-    for p in room["players"]:
+
+    for p in room["players"]: #Status der Lobby an alle Spieler senden
         await p["websocket"].send_json({
             "type": "state",
             "payload" : lobby_state
         })
-
-
-
+    return room, seat
 
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
+    room = None
+    seat = None
     print("Neue Verbindung")
     try:
         while True:
             data = await websocket.receive_json()
             if data["type"] == "create_room":
-                await create_room(websocket, data["payload"])
+                result = await create_room(websocket, data["payload"])
+                if result is not None:
+                    room, seat = result
             elif data["type"] == "join_room":
-                await join_room(websocket, data["payload"])
+                result = await join_room(websocket, data["payload"])
+                if result is not None:
+                    room, seat = result
+
     except WebSocketDisconnect:
         print("Verbindung getrennt")
 
