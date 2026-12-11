@@ -6,15 +6,24 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 app = FastAPI()
 rooms = {}
 
-async def create_room(websocket, payload):
-    name = payload.get("name", "")
+def check_name(name):
+    """Gibt den bereinigten Namen zurück, oder None, wenn er ungültig ist."""
+    if not isinstance(name, str):    # z. B. Zahl oder fehlt ganz
+        return None
     name = name.strip()
     if len(name) < 3 or len(name) > 16:
+        return None
+    return name
+
+async def create_room(websocket, payload):
+    name = check_name(payload.get("name"))
+    if name is None:
         await websocket.send_json({"type": "error", "payload": {
-            "code" : "invalid_name",
-            "message" : "Name muss zwischen 3 und 16 Zeichen lang sein"
+            "code": "invalid_name",
+            "message": "Name muss zwischen 3 und 16 Zeichen lang sein"
         }})
         return
+    
     code = "".join(secrets.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") for _ in range(4))
     token = secrets.token_urlsafe(16)
     room = {"code": code,
@@ -57,3 +66,4 @@ async def websocket_endpoint(websocket: WebSocket):
 
 if __name__ == "__main__":
     uvicorn.run(app, port=8000)
+
