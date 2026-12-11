@@ -1,3 +1,5 @@
+from game import MAX_PLAYERS
+
 import secrets
 
 import uvicorn
@@ -51,6 +53,64 @@ async def create_room(websocket, payload):
         "players": [{"seat": 0, "name": name, "connected": True}]
     }})
 
+async def join_room(websocket, payload):
+    code = str(payload.get("code", "")).strip().upper()
+    room = rooms.get(code)
+    if room is None:
+        await websocket.send_json({"type": "error", "payload": {
+            "code": "room_not_found",
+            "message": "der Raum konnte nicht gefunden werden!"
+        }})
+        return
+    name = check_name(payload.get("name"))
+    if name is None:
+        await websocket.send_json({"type": "error", "payload": {
+            "code": "invalid_name",
+            "message": "Name muss zwischen 3 und 16 Zeichen lang sein!"
+        }})
+        return
+    if len(room["players"]) >= MAX_PLAYERS:
+        await websocket.send_json({"type": "error", "payload": {
+            "code": "room_full",
+            "message": "Der Raum ist bereits voll!"
+        }})
+        return
+    seat = len(room["players"])
+    token = secrets.token_urlsafe(16)
+    room["players"].append({
+        "seat" : seat,
+        "name" : name,
+        "token" : token,
+        "websocket" : websocket
+    })
+    await websocket.send_json({"type": "joined", "payload": {
+        "room_code": code,
+        "seat": seat,
+        "token": token
+    }})
+    room["version"] += 1
+    lobby_players =[]
+    for p in room["players"]:
+        lobby_players.append({
+            "seat" : p["seat"],
+            "name" : p["name"],
+            "connected" : True
+        })
+    lobby_state = {
+        "phase" : "lobby",
+        "version" : room["version"],
+        "host" : room["host"],
+        "players" : lobby_players
+    }
+    for p in room["players"]:
+        await p["websocket"].send_json({
+            "type": "state",
+            "payload" : lobby_state
+        })
+
+
+
+
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
@@ -61,6 +121,8 @@ async def websocket_endpoint(websocket: WebSocket):
             data = await websocket.receive_json()
             if data["type"] == "create_room":
                 await create_room(websocket, data["payload"])
+            elif data["type"] == "join_room":
+                await join_room(websocket, data["payload"])
     except WebSocketDisconnect:
         print("Verbindung getrennt")
 
