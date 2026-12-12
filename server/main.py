@@ -2,7 +2,7 @@ import secrets
 
 import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from game import MAX_PLAYERS, MIN_PLAYERS, Game
+from game import MAX_PLAYERS, MIN_PLAYERS, Game, GameError
 
 app = FastAPI()
 rooms = {}
@@ -161,7 +161,42 @@ async def start_game(websocket, room, seat):
             "payload" : game.view_for(p["seat"])
         })
     
-        
+async def game_action(websocket, room, seat, action, payload):
+    if room is None:
+        await websocket.send_json({
+            "type" : "error",
+            "payload" : {
+                "code" : "not_in_room",
+                "message" : "Der Spieler befindet sich in keinem Raum"
+            }
+        })
+        return
+    if "game" not in room:
+        await websocket.send_json({
+            "type" : "error",
+            "payload" : {
+                "code" : "no_game",
+                "message" : "Spiel wurde noch nicht gestartet"
+            }
+        })
+        return
+    try:
+        room["game"].apply(seat, action, payload)
+    except GameError as e:
+        await websocket.send_json({
+            "type" : "error",
+            "payload" : {
+                "code" : e.code,
+                "message" : e.message
+            }
+        })
+        return
+    for p in room["players"]:
+        await p["websocket"].send_json({
+            "type" : "state",
+            "payload" : room["game"].view_for(p["seat"])
+        })
+
         
 
 @app.websocket("/ws")
@@ -183,6 +218,9 @@ async def websocket_endpoint(websocket: WebSocket):
                     room, seat = result
             elif data["type"] == "start_game":
                 await start_game(websocket, room, seat)
+            elif data["type"] in ("choose_trump", "bid", "play_card"):
+                await game_action(websocket, room, seat, data["type"], data["payload"])
+                
 
     except WebSocketDisconnect:
         print("Verbindung getrennt")
