@@ -113,6 +113,56 @@ async def join_room(websocket, payload):
         })
     return room, seat
 
+async def start_game(websocket, room, seat):
+    if room is None:
+        await websocket.send_json({
+            "type" : "error",
+            "payload" : {
+                "code" : "not_in_room",
+                "message" : "Der Spieler befindet sich in keinem Raum"
+            }
+        })
+        return
+    if seat != room["host"]:
+        await websocket.send_json({
+            "type" : "error",
+            "payload" : {
+                "code" : "not_host",
+                "message" : "Der Spieler ist nicht der Host"
+            }
+        })
+        return
+    if len(room["players"]) < MIN_PLAYERS:
+        await websocket.send_json({
+            "type" : "error",
+            "payload" : {
+                "code" : "not_enough_players",
+                "message" : "Es befinden sich nicht genug Spieler im Raum"
+            }
+        })
+        return
+    if "game" in room:
+        await websocket.send_json({
+            "type" : "error",
+            "payload" : {
+                "code" : "game_running",
+                "message" : "Das Spiel läuft bereits."
+            }
+        })
+        return
+    players_list = []
+    for p in room["players"]:
+        players_list.append(p["name"])
+    game = Game(players_list)
+    room["game"] = game
+    for p in room["players"]:
+        await p["websocket"].send_json({
+            "type" : "state",
+            "payload" : game.view_for(p["seat"])
+        })
+    
+        
+        
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
@@ -131,6 +181,8 @@ async def websocket_endpoint(websocket: WebSocket):
                 result = await join_room(websocket, data["payload"])
                 if result is not None:
                     room, seat = result
+            elif data["type"] == "start_game":
+                await start_game(websocket, room, seat)
 
     except WebSocketDisconnect:
         print("Verbindung getrennt")
