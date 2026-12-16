@@ -14,13 +14,12 @@ interface StartOptions {
   onRejoin: () => void;
 }
 
-/** Dekorative Heldenfigur aus Kopf und Körper (Platzhalter wie im Entwurf). */
+/** Dekorative Kreatur einer Farbe. Das Bild setzt style.css über die Klasse hero-<farbe>. */
 function hero(suit: Suit, label: string, tall: boolean): HTMLElement {
   return el(
     "figure",
     { class: tall ? `hero hero-${suit} tall` : `hero hero-${suit}`, "aria-hidden": "true" },
-    el("div", { class: "hero-head" }),
-    el("div", { class: "hero-body" }),
+    el("div", { class: "hero-figure" }),
     el("figcaption", { class: "hero-label" }, label),
   );
 }

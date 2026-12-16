@@ -186,32 +186,29 @@ button, input { font: inherit; color: inherit; }
 
 .start-layout {
   width: 100%;
-  max-width: 1400px;
+  max-width: 1480px;
   display: grid;
-  grid-template-columns: 1fr minmax(0, 520px) 1fr;
+  grid-template-columns: 1fr minmax(0, 500px) 1fr;
   align-items: center;
-  gap: clamp(1rem, 4vw, 4rem);
+  gap: clamp(1rem, 2vw, 3rem);
 }
 .start-panel { width: 100%; }
 
-.heroes { display: flex; justify-content: center; align-items: flex-end; gap: clamp(1rem, 3vw, 3rem); }
+.heroes { display: flex; justify-content: center; align-items: flex-end; gap: clamp(0rem, 0.6vw, 0.8rem); }
 
 .hero { margin: 0; display: flex; flex-direction: column; align-items: center; --size: 1; }
 .hero.tall { --size: 1.15; }
-.hero-head { width: calc(70px * var(--size)); height: calc(70px * var(--size)); border-radius: 50%; background: var(--hero-head); }
-.hero-body {
-  width: calc(110px * var(--size));
-  height: calc(165px * var(--size));
-  margin-top: 12px;
-  border-radius: 999px 999px 12px 12px;
-  background: var(--hero-color);
-  box-shadow: 0 0 40px color-mix(in srgb, var(--hero-color) 30%, transparent);
+.hero-figure {
+  width: calc(clamp(140px, 12.5vw, 205px) * var(--size));
+  aspect-ratio: 2 / 3;
+  background: var(--figure) center / contain no-repeat;
+  filter: drop-shadow(0 0 26px color-mix(in srgb, var(--hero-color) 35%, transparent));
 }
 .hero-label { margin-top: 0.9rem; font-family: var(--font-head); font-weight: 700; font-size: 1.05rem; color: var(--hero-text); white-space: nowrap; }
-.hero-feuer { --hero-head: #cb573f; --hero-color: #ad4a37; --hero-text: #f2b3a3; }
-.hero-sturm { --hero-head: #3d7fcd; --hero-color: #366caf; --hero-text: #a8c8f0; }
-.hero-wald { --hero-head: #4f9e5c; --hero-color: #438752; --hero-text: #a9dcb1; }
-.hero-sterne { --hero-head: #d9a83a; --hero-color: #bb9235; --hero-text: #f1d58d; }
+.hero-feuer { --figure: url("./assets/kreaturen/feuer.webp"); --hero-color: #ad4a37; --hero-text: #f2b3a3; }
+.hero-sturm { --figure: url("./assets/kreaturen/sturm.webp"); --hero-color: #366caf; --hero-text: #a8c8f0; }
+.hero-wald { --figure: url("./assets/kreaturen/wald.webp"); --hero-color: #438752; --hero-text: #a9dcb1; }
+.hero-sterne { --figure: url("./assets/kreaturen/sterne.webp"); --hero-color: #bb9235; --hero-text: #f1d58d; }
 
 /* --- Warteraum ------------------------------------------------------------------- */
 
@@ -306,7 +303,16 @@ button, input { font: inherit; color: inherit; }
 .text-sturm { color: #8ab8f0; }
 .text-wald { color: #8fd09b; }
 .text-sterne { color: #f1cf78; }
-.suit-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--suit-color); }
+.creature-icon {
+  flex: none;
+  display: block;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid var(--card-color);
+  background: var(--portrait) center 20% / cover no-repeat, radial-gradient(circle, var(--art-glow), #120d22);
+}
+.btn-suit .creature-icon { width: 84px; height: 84px; margin: 0 auto 0.4rem; border-color: rgba(255, 255, 255, 0.55); }
 
 .table-grid {
   flex: 1;
@@ -441,17 +447,37 @@ button, input { font: inherit; color: inherit; }
 .card-md { --w: 96px; }
 .card-lg { --w: 120px; }
 
-.card-rank { position: absolute; top: 9%; left: 11%; font-size: calc(var(--w) * 0.3); font-weight: 700; line-height: 1; }
-.card-name { position: absolute; bottom: 9%; left: 11%; font-family: var(--font-body); font-weight: 600; font-size: calc(var(--w) * 0.15); }
+/* Porträt der Kreatur, darüber links oben die Ecke mit dem Wert */
+.card-art {
+  position: absolute;
+  inset: 4% 5% 20%;
+  border-radius: calc(var(--w) * 0.05);
+  background: var(--portrait) center / cover no-repeat, radial-gradient(circle at 50% 40%, var(--art-glow, #3a2470), #120d22 75%);
+}
+.card-rank {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 34%;
+  padding: 5% 5% 4% 6%;
+  border-radius: 0 0 calc(var(--w) * 0.1) 0;
+  background: inherit;
+  font-size: calc(var(--w) * 0.25);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+.card-name { position: absolute; bottom: 4%; left: 8%; font-family: var(--font-body); font-weight: 600; font-size: calc(var(--w) * 0.15); line-height: 1.1; }
+.card-sm .card-art { display: none; }
 .card-sm .card-name { display: none; }
-.card-sm .card-rank { position: static; display: grid; place-items: center; height: 100%; font-size: 14px; }
+.card-sm .card-rank { position: static; padding: 0; background: none; display: grid; place-items: center; height: 100%; font-size: 14px; }
 
-.card-feuer { --card-color: #bf4b37; }
-.card-sturm { --card-color: #2f6fbe; }
-.card-wald { --card-color: #3d8a4b; }
-.card-sterne { --card-color: #b8871f; }
-.card-narr { --card-color: #8d879c; }
-.card-held { --card-color: var(--gold); background: var(--hero-card); color: var(--gold-bright); }
+.card-feuer { --portrait: url("./assets/kreaturen/feuer-portrait.webp"); --art-glow: #5a2016; --card-color: #bf4b37; }
+.card-sturm { --portrait: url("./assets/kreaturen/sturm-portrait.webp"); --art-glow: #173a6b; --card-color: #2f6fbe; }
+.card-wald { --portrait: url("./assets/kreaturen/wald-portrait.webp"); --art-glow: #1d4a28; --card-color: #3d8a4b; }
+.card-sterne { --portrait: url("./assets/kreaturen/sterne-portrait.webp"); --art-glow: #5a4212; --card-color: #b8871f; }
+.card-narr { --portrait: url("./assets/kreaturen/narr-portrait.webp"); --art-glow: #453f5c; --card-color: #8d879c; }
+.card-held { --portrait: url("./assets/kreaturen/held-portrait.webp"); --art-glow: #4a2f86; --card-color: var(--gold); background: var(--hero-card); color: var(--gold-bright); }
 
 .card.clickable { cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
 .card.clickable:hover, .card.clickable:focus-visible {
