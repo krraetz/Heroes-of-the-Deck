@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="50%" r="75%"><stop offset="0" stop-color="#5a32a8"/><stop offset=".55" stop-color="#2f1a5e"/><stop offset="1" stop-color="#170d31"/></radialGradient>
+    <linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2d58a"/><stop offset=".5" stop-color="#b98a35"/><stop offset="1" stop-color="#e8c56c"/></linearGradient>
+  </defs>
+  <rect width="100" height="140" rx="9" fill="url(#o)"/>
+  <rect x="4" y="4" width="92" height="132" rx="6" fill="url(#g)"/>
+  <g fill="none" stroke="url(#o)" stroke-width="2">
+    <rect x="10" y="10" width="80" height="120" rx="3"/>
+    <path d="M50 22 78 70 50 118 22 70Z"/>
+    <circle cx="50" cy="70" r="21"/>
+    <path d="M10 34 34 10M66 10 90 34M10 106 34 130M66 130 90 106"/>
+  </g>
+  <path fill="url(#o)" d="M50 52 54.5 65.5 68 70 54.5 74.500 50 88 45.500 74.500 32 70 45.500 65.500Z"/>
+  <g fill="#ffe9b0"><circle cx="50" cy="28" r="2.500"/><circle cx="50" cy="112" r="2.500"/><circle cx="19" cy="19" r="2.500"/><circle cx="81" cy="19" r="2.500"/><circle cx="19" cy="121" r="2.500"/><circle cx="81" cy="121" r="2.500"/></g>
+</svg>
