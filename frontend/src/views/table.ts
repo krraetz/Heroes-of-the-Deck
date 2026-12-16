@@ -38,9 +38,15 @@ function nameOf(game: GameState, seat: number | null): string {
   return player ? player.name : "?";
 }
 
-function statsText(player: GamePlayer): string {
+/** Ansage und gemachte Stiche als zwei kleine Felder. */
+function stats(player: GamePlayer): HTMLElement {
   const bid = player.bid === null ? "–" : String(player.bid);
-  return `Ansage ${bid} · Stiche ${player.tricks}`;
+  return el(
+    "div",
+    { class: "stats" },
+    el("span", { class: "stat" }, "Ansage ", el("b", null, bid)),
+    el("span", { class: "stat" }, "Stiche ", el("b", null, player.tricks)),
+  );
 }
 
 // --- Kopfzeile -------------------------------------------------------------------
@@ -116,7 +122,7 @@ function opponent(game: GameState, player: GamePlayer): HTMLElement {
         "div",
         { class: "opponent-text" },
         el("div", { class: "opponent-name" }, player.name, player.seat === game.dealer ? el("span", { class: "tag" }, "Geber") : null),
-        el("div", { class: "opponent-stats" }, statsText(player)),
+        stats(player),
         connected ? null : el("div", { class: "offline-note" }, "getrennt"),
       ),
     ),
@@ -176,14 +182,19 @@ function felt(game: GameState): HTMLElement {
   }
   notes.push(phaseNote(game));
 
+  // Der Tisch leuchtet in der Trumpffarbe (Klasse glow-<farbe>)
   return el(
     "div",
-    { class: "felt" },
+    { class: "felt-area" },
     el(
       "div",
-      { class: "felt-inner" },
-      cards.length > 0 ? trickRow : null,
-      ...notes.filter((note) => note !== "").map((note) => el("p", { class: "felt-note" }, note)),
+      { class: cls("felt", game.trump !== null && `glow-${game.trump}`) },
+      el(
+        "div",
+        { class: "felt-inner" },
+        cards.length > 0 ? trickRow : null,
+        ...notes.filter((note) => note !== "").map((note) => el("p", { class: "felt-note" }, note)),
+      ),
     ),
   );
 }
@@ -264,12 +275,12 @@ function myBadge(game: GameState): HTMLElement {
   return el(
     "div",
     { class: cls("me-badge", game.turn === game.seat && "on-turn") },
-    avatar(me.name, me.seat, true),
+    avatar(me.name, me.seat),
     el(
       "div",
       null,
       el("div", { class: "opponent-name" }, `${me.name} (du)`, me.seat === game.dealer ? el("span", { class: "tag" }, "Geber") : null),
-      el("div", { class: "opponent-stats" }, statsText(me)),
+      stats(me),
     ),
   );
 }
@@ -279,12 +290,14 @@ function hand(options: TableOptions): HTMLElement {
   const canPlay = game.phase === "playing" && game.turn === game.seat;
   const count = game.hand.length;
 
-  // Je mehr Karten, desto stärker überlappen sie (Wert für CSS: Abstand zur Nachbarkarte)
-  let overlap = "10px";
-  if (count > 10) overlap = "-52px";
-  else if (count > 6) overlap = "-28px";
+  // Je mehr Karten, desto stärker überlappen sie (Anteil der Kartenbreite, siehe style.css)
+  let overlap = 0.08;
+  if (count > 14) overlap = -0.67;
+  else if (count > 10) overlap = -0.55;
+  else if (count > 8) overlap = -0.4;
+  else if (count > 6) overlap = -0.24;
 
-  const row = el("div", { class: "hand", style: { "--overlap": overlap } });
+  const row = el("div", { class: "hand", style: { "--overlap": String(overlap) } });
   game.hand.forEach((card, index) => {
     // Fächer: Karten links nach links gedreht, rechts nach rechts, Mitte gerade
     const fromCenter = index - (count - 1) / 2;

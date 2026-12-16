@@ -1,13 +1,13 @@
-import { cls, el } from "./dom";
+import { el } from "./dom";
 
 /** Farbe je Platz für den Ring um den Avatar. Platz 0 ist gold wie im Entwurf. */
 const SEAT_COLORS = ["#c9a14a", "#3b7fcf", "#c9543f", "#4f9e5c", "#9b6bd6", "#3fb4b0"];
 
-/** Runder Avatar mit dem ersten Buchstaben des Namens. filled = ausgefüllt (eigene Person). */
-export function avatar(name: string, seat: number, filled = false): HTMLElement {
+/** Runder Avatar mit dem ersten Buchstaben des Namens. */
+export function avatar(name: string, seat: number): HTMLElement {
   const initial = name.trim().charAt(0).toUpperCase() || "?";
   const color = SEAT_COLORS[seat % SEAT_COLORS.length];
-  return el("div", { class: cls("avatar", filled && "filled"), style: { "--seat-color": color } }, initial);
+  return el("div", { class: "avatar", style: { "--seat-color": color } }, initial);
 }
 
 /** Kurze Meldung unten am Bildschirm, verschwindet nach gut 3 Sekunden. */

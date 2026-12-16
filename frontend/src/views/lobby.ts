@@ -80,7 +80,7 @@ function seatGrid(lobby: LobbyState, mySeat: number): HTMLElement {
       el(
         "div",
         { class: cls("seat", isMe && "seat-me", !connected && "offline") },
-        avatar(player.name, player.seat, isMe),
+        avatar(player.name, player.seat),
         el(
           "div",
           { class: "seat-text" },
@@ -92,7 +92,7 @@ function seatGrid(lobby: LobbyState, mySeat: number): HTMLElement {
   }
 
   for (let i = players.length; i < MAX_PLAYERS; i++) {
-    grid.append(el("div", { class: "seat seat-free" }, el("div", { class: "avatar empty" }), el("div", { class: "seat-name" }, "Freier Platz")));
+    grid.append(el("div", { class: "seat seat-free" }, el("div", { class: "avatar empty", "aria-hidden": "true" }), el("div", { class: "seat-name" }, "Freier Platz")));
   }
   return grid;
 }
@@ -117,7 +117,7 @@ function tablePanel(options: LobbyOptions): HTMLElement {
 
   return el(
     "section",
-    { class: "panel" },
+    { class: "panel panel-gold" },
     el(
       "div",
       { class: "panel-head" },
