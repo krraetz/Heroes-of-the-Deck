@@ -63,12 +63,11 @@ function trumpInfo(game: GameState): HTMLElement {
     // Ein Held wurde aufgedeckt, die gebende Person wählt gerade
     box.append(cardEl("held-1", { size: "sm" }), el("span", { class: "trump-name" }, "wird gewählt"));
   } else if (game.trump !== null) {
-    // Aufgedeckte Karte zeigen; war es ein Held, nur einen Farbpunkt
+    // Aufgedeckte Karte zeigen (außer es war ein Held), daneben die Kreatur der Trumpffarbe
     if (game.trump_card !== null && !isHero(game.trump_card)) {
       box.append(cardEl(game.trump_card, { size: "sm" }));
-    } else {
-      box.append(el("span", { class: `suit-dot suit-${game.trump}` }));
     }
+    box.append(el("span", { class: `creature-icon card-${game.trump}`, "aria-hidden": "true" }));
     box.append(el("span", { class: `trump-name text-${game.trump}` }, SUIT_NAMES[game.trump]));
   } else if (game.trump_card !== null && isFool(game.trump_card)) {
     box.append(el("span", { class: "trump-name muted" }, "Kein Trumpf (Narr)"));
@@ -227,6 +226,7 @@ function turnArea(options: TableOptions): HTMLElement | null {
       el(
         "button",
         { class: `btn btn-suit suit-${suit}`, type: "button", disabled: waitingForServer, onclick: () => options.onChooseTrump(suit) },
+        el("span", { class: `creature-icon card-${suit}`, "aria-hidden": "true" }),
         SUIT_NAMES[suit],
       ),
     );

@@ -69,7 +69,11 @@ export function cardEl(card: string, options: CardOptions = {}): HTMLElement {
     style: { "--tilt": `${tilt}deg` },
     "aria-label": `${label} ${rank}`,
   };
-  const content = [el("span", { class: "card-rank" }, rank), el("span", { class: "card-name" }, label)];
+  const content = [
+    el("span", { class: "card-art", "aria-hidden": "true" }), // Porträt der Kreatur, siehe style.css
+    el("span", { class: "card-rank" }, rank),
+    el("span", { class: "card-name" }, label),
+  ];
 
   if (onClick) {
     return el("button", { ...attributes, type: "button", onclick: onClick }, ...content);

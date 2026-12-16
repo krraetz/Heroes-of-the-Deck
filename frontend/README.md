@@ -48,6 +48,7 @@ Ordner aus, läuft alles unter einer Adresse und ohne Vite.
 | `src/views/table.ts` | Spieltisch (Abbildung 4) |
 | `src/views/scoreboard.ts` | Punktetabelle |
 | `src/cards.ts` | Karten-IDs wie in `server/game.py` und Kartendarstellung |
+| `src/assets/kreaturen/` | Kreaturen der Farben (Startseite) und Porträts für die Karten |
 | `src/style.css` | Gestaltung, inkl. Smartphone-Ansicht |
 
 Das Frontend entscheidet nichts selbst. Welche Karten spielbar sind, kommt vom
